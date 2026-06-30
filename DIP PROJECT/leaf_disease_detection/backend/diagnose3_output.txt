@@ -1,0 +1,11 @@
+TF: 2.15.0
+Model output shape: (None, 15)
+Classes: 15
+True: Pepper__bell___Bacterial_spot
+Test A (direct keras): idx=0, conf=99.9%, sum=1.0000
+DDM model output: (None, 15)
+Test B (DDM): idx=0, conf=99.9%, cat=High
+  probs sum=1.0000, max=99.9%
+Test C load_image: shape=(256, 256, 3), dtype=uint8
+Test C: idx=0, conf=99.9%, cat=High
+Predicted: Pepper__bell___Bacterial_spot

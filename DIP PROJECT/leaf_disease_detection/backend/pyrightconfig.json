@@ -1,0 +1,22 @@
+{
+  "typeCheckingMode": "basic",
+  "pythonVersion": "3.11",
+  "pythonPath": "c:\\Users\\murah\\OneDrive\\Dokumenty\\Desktop\\DIP PROJECT\\venv\\Scripts\\python.exe",
+  "venvPath": "c:\\Users\\murah\\OneDrive\\Dokumenty\\Desktop\\DIP PROJECT",
+  "reportMissingImports": false,
+  "reportMissingTypeStubs": false,
+  "reportGeneralTypeIssues": true,
+  "reportOptionalMemberAccess": false,
+  "reportOptionalSubscript": false,
+  "reportPrivateImportUsage": false,
+  "reportUnusedImport": false,
+  "reportUnusedClass": false,
+  "reportUnusedFunction": false,
+  "reportUnusedVariable": false,
+  "reportDuplicateImport": true,
+  "reportIncompatibleMethodOverride": false,
+  "reportIncompatibleVariableOverride": false,
+  "reportInconsistentConstructorType": false,
+  "include": ["."],
+  "exclude": ["venv", ".venv", "__pycache__", "*.egg-info"]
+}

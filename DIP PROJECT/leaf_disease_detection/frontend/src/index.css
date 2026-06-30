@@ -1,0 +1,96 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Quicksand:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+    --primary: 142.1 70.6% 45.3%;
+    --primary-foreground: 144.9 80.4% 10%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-slate-200 dark:border-slate-800;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 transition-colors duration-500 ease-in-out;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    /* Soft frosted-glass daytime mesh */
+    background-color: #f8fafc;
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.05), transparent 25%),
+      radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.05), transparent 25%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  .dark body {
+    @apply bg-[#050B14] text-slate-100;
+    /* Deep Bioluminescent Neural Mesh Background */
+    background-color: #050B14;
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.08), transparent 25%),
+      radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.08), transparent 25%);
+  }
+}
+
+/* Glassmorphism & Advanced Utilities */
+@layer utilities {
+  .glass {
+    @apply bg-white/70 dark:bg-white/5 backdrop-blur-md border border-slate-200 dark:border-white/10 shadow-xl transition-colors duration-500;
+  }
+  
+  .glass-card {
+    @apply bg-white/70 dark:bg-slate-900/40 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-2xl rounded-2xl relative overflow-hidden transition-colors duration-500;
+  }
+  
+  .glass-panel {
+    @apply bg-white/80 dark:bg-[#0A111F]/60 backdrop-blur-xl border border-slate-200 dark:border-[#1F2937] shadow-[0_8px_32px_rgba(0,0,0,0.05)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)] rounded-2xl transition-colors duration-500;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+  }
+  .dark .text-glow {
+    text-shadow: 0 0 20px rgba(16, 185, 129, 0.6), 0 0 40px rgba(6, 182, 212, 0.4);
+  }
+  
+  .orb-glow {
+    box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.1), 0 0 20px rgba(16, 185, 129, 0.1);
+  }
+  .dark .orb-glow {
+    box-shadow: inset 0 0 20px rgba(16, 185, 129, 0.2), 0 0 30px rgba(16, 185, 129, 0.2);
+  }
+}
+
+/* Progress bar animation */
+@keyframes progressAnim {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: var(--target); }
+}
+
+.animate-progress {
+  animation: progressAnim 1.5s ease-out forwards;
+}
+
+/* Google Translate Overrides */
+.goog-te-banner-frame.skiptranslate { display: none !important; }
+body { top: 0px !important; }
+.goog-tooltip { display: none !important; }
+.goog-tooltip:hover { display: none !important; }
+.goog-text-highlight { background-color: transparent !important; border: none !important; box-shadow: none !important; }
+
+/* Base custom classes for animated gradients */
+.bg-animated-gradient {
+  background-size: 200% 200%;
+  animation: borderFlow 4s ease infinite;
+}

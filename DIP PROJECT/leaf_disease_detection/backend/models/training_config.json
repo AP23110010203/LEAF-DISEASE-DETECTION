@@ -1,0 +1,7 @@
+{
+  "model_name": "mobilenet_v2",
+  "epochs": 45,
+  "batch_size": 32,
+  "num_classes": 15,
+  "training_date": "2026-03-30T08:21:50.484807"
+}
