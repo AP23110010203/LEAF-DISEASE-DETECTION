@@ -86,6 +86,22 @@ def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in FLASK_CONFIG['allowed_extensions']
 
 
+def convert_to_serializable(obj):
+    """Convert numpy types and other non-JSON-serializable types to native Python types"""
+    if isinstance(obj, dict):
+        return {k: convert_to_serializable(v) for k, v in obj.items()}
+    elif isinstance(obj, (list, tuple)):
+        return [convert_to_serializable(item) for item in obj]
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    elif isinstance(obj, (np.integer, np.floating)):
+        return obj.item()
+    elif isinstance(obj, (np.bool_)):
+        return bool(obj)
+    else:
+        return obj
+
+
 def load_class_names():
     """Load class names from training metadata"""
     global class_names
@@ -252,7 +268,8 @@ def process_image(image_path):
         original_base64 = image_to_base64(original_image)
 
         # Generate matplotlib jet-colormap false-color visualization
-        colormap_base64 = create_colormap_visualization(original_image, disease_name)
+        colormap_img = create_colormap_visualization(original_image, disease_name)
+        colormap_base64 = image_to_base64(colormap_img) if colormap_img is not None else None
 
         # Ensure class_names is list with same length as predictions
         if not class_names:
@@ -296,12 +313,15 @@ def process_image(image_path):
             'timestamp': datetime.now().isoformat(),
             'top_predictions': [{
                 'disease': k,
-                'probability': v,
-                'percent': f"{v * 100:.2f}%"
+                'probability': float(v),
+                'percent': f"{float(v) * 100:.2f}%"
             } for k,v in top_predictions],
             'all_predictions': all_predictions,
             'infection_ratio': infection_ratio
         }
+
+        # Convert all numpy types to native Python types for JSON serialization
+        response = convert_to_serializable(response)
 
         logger.info(f"Prediction completed for {disease_name} with confidence {confidence}")
         return response
@@ -375,14 +395,70 @@ def create_visualization(image, mask, disease_name, confidence):
         return image
 
 
+def create_colormap_visualization(image, disease_name):
+    """Create matplotlib jet-colormap false-color visualization"""
+    try:
+        # Convert BGR to grayscale for colormap
+        if len(image.shape) == 3:
+            gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        else:
+            gray_image = image
+        
+        # Normalize to 0-1 range
+        gray_normalized = gray_image.astype(np.float32) / 255.0
+        
+        # Create figure with matplotlib
+        fig, ax = plt.subplots(figsize=(10, 8))
+        
+        # Apply jet colormap
+        im = ax.imshow(gray_normalized, cmap='jet')
+        ax.set_title(f'Disease Detection: {disease_name}', fontsize=14, fontweight='bold')
+        ax.axis('off')
+        
+        # Add colorbar
+        plt.colorbar(im, ax=ax, label='Intensity')
+        
+        # Convert to image
+        plt.tight_layout()
+        buf = io.BytesIO()
+        plt.savefig(buf, format='png', dpi=100, bbox_inches='tight')
+        buf.seek(0)
+        plt.close(fig)
+        
+        # Convert buffer to PIL Image and then to RGB numpy array
+        colormap_pil = Image.open(buf)
+        if colormap_pil.mode == 'RGBA':
+            colormap_pil = colormap_pil.convert('RGB')
+        
+        # Return as RGB numpy array for image_to_base64
+        colormap_array = np.array(colormap_pil)
+        
+        return colormap_array
+    except Exception as e:
+        logger.error(f"Error creating colormap visualization: {e}")
+        return None
+
+
 def image_to_base64(image):
     """Convert image array to base64 string"""
     try:
-        # Convert BGR to RGB
-        image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        if image is None:
+            return None
+            
+        # Handle different image formats
+        if len(image.shape) == 3 and image.shape[2] == 3:
+            # Assume BGR from OpenCV and convert to RGB
+            # (This works for both BGR and RGB - if it's already RGB, the conversion is just a channel swap)
+            image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        elif len(image.shape) == 2:
+            # Grayscale - convert to RGB
+            image_rgb = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
+        else:
+            # Already RGB or has alpha channel, use as-is
+            image_rgb = image
         
         # Convert to PIL Image
-        pil_image = Image.fromarray(image_rgb)
+        pil_image = Image.fromarray(image_rgb.astype(np.uint8))
         
         # Convert to bytes
         buffered = io.BytesIO()
